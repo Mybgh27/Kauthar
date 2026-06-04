@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hey Kauthar 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #e8748a;
+    --pink-light: #fdeef1;
+    --pink-mid: #f4b8c4;
+    --rose: #c94f6a;
+    --cream: #fffaf8;
+    --text: #3a1f28;
+    --muted: #9a7080;
+    --petal1: #f9c6d0;
+    --petal2: #fde8ec;
+    --green: #7ec8a0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: var(--text);
+  }
+
+  /* floating petals background */
+  .petal {
+    position: fixed;
+    pointer-events: none;
+    font-size: 20px;
+    animation: floatPetal linear infinite;
+    opacity: 0;
+    z-index: 0;
+  }
+  @keyframes floatPetal {
+    0% { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.7; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  .page {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.2rem;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.6s ease forwards;
+  }
+  .page.active { display: flex; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .big-emoji {
+    font-size: 64px;
+    margin-bottom: 1rem;
+    animation: bounce 2s ease-in-out infinite;
+    display: block;
+    text-align: center;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-10px) scale(1.08); }
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 6vw, 40px);
+    font-weight: 600;
+    color: var(--rose);
+    text-align: center;
+    margin-bottom: 0.5rem;
+    line-height: 1.25;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.7;
+    margin-bottom: 2rem;
+    max-width: 340px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 24px;
+    padding: 2rem 1.75rem;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 4px 40px rgba(232,116,138,0.10);
+    border: 1px solid var(--petal1);
+    position: relative;
+  }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--pink);
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+
+  .question {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--text);
+    text-align: center;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .opt {
+    background: var(--pink-light);
+    border: 1.5px solid var(--petal1);
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(.34,1.56,.64,1);
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 400;
+    position: relative;
+    overflow: hidden;
+  }
+  .opt:hover {
+    background: var(--pink-mid);
+    border-color: var(--pink);
+    transform: scale(1.025) translateX(4px);
+    box-shadow: 0 4px 18px rgba(232,116,138,0.18);
+  }
+  .opt:active { transform: scale(0.98); }
+  .opt .emo { font-size: 22px; flex-shrink: 0; }
+  .opt .opt-text { font-size: 14px; line-height: 1.4; }
+
+  .opt.special {
+    background: linear-gradient(135deg, #fdeef1 0%, #fde8f0 100%);
+    border-color: var(--pink);
+  }
+
+  /* progress dots */
+  .dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 1.5rem; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--petal1); transition: all 0.3s; }
+  .dot.on { background: var(--pink); transform: scale(1.3); }
+
+  /* result pages */
+  .result-wrap {
+    text-align: center;
+    max-width: 400px;
+    width: 100%;
+  }
+
+  .result-emoji-big {
+    font-size: 80px;
+    display: block;
+    margin-bottom: 1rem;
+    animation: popIn 0.5s cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+  @keyframes popIn {
+    from { transform: scale(0) rotate(-20deg); opacity: 0; }
+    to { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: var(--rose);
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .result-msg {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 2rem;
+  }
+
+  .wa-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #25d366;
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 28px;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(37,211,102,0.3);
+  }
+  .wa-btn:hover { background: #1ebe5d; transform: translateY(-2px); box-shadow: 0 6px 24px rgba(37,211,102,0.4); }
+
+  /* floating hearts animation */
+  .floaty {
+    position: fixed;
+    pointer-events: none;
+    z-index: 999;
+    font-size: 28px;
+    animation: floatUp 2.5s ease forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-180px) scale(0.5); }
+  }
+
+  /* canvas confetti */
+  #confetti-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 998;
+    display: none;
+  }
+
+  /* raining tears for no */
+  .tear {
+    position: fixed;
+    pointer-events: none;
+    font-size: 24px;
+    animation: rainDown 2s linear forwards;
+    z-index: 999;
+  }
+  @keyframes rainDown {
+    0% { opacity: 1; transform: translateY(-20px); }
+    100% { opacity: 0; transform: translateY(100vh); }
+  }
+
+  /* no button dodge */
+  #no-btn { transition: transform 0.15s ease, left 0.15s ease, top 0.15s ease; }
+
+  .from-sig {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 1.5rem;
+    font-style: italic;
+  }
+
+  .stars-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--pink-mid);
+    animation: twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 0.9; transform: scale(1.5); }
+  }
+
+  .ribbon {
+    display: inline-block;
+    background: var(--pink-light);
+    border: 1px solid var(--petal1);
+    border-radius: 50px;
+    padding: 4px 14px;
+    font-size: 12px;
+    color: var(--pink);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    margin-bottom: 1.2rem;
+  }
+
+  .heart-trail { position: fixed; pointer-events: none; z-index: 9999; }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<div class="stars-wrap" id="stars"></div>
+
+<!-- floating background petals -->
+<div id="petals"></div>
+
+<!-- PAGE 1: Intro -->
+<div class="page active" id="p-intro">
+  <span class="big-emoji">🌸</span>
+  <h1>Hey Kauthar,</h1>
+  <p class="subtitle">Someone has something very important to ask you.<br>Please give this your full attention. 💕</p>
+  <div class="card" style="text-align:center;">
+    <div class="card-label">A special message</div>
+    <p class="question">Are you sitting down? Because this might just make your day.</p>
+    <button type="button" class="opt" style="justify-content:center; margin-top:0.5rem;" data-goto="p-q1">
+      <span class="emo">🤩</span>
+      <span class="opt-text">I'm ready, tell me!</span>
+    </button>
+  </div>
+</div>
+
+<!-- PAGE 2: Q1 -->
+<div class="page" id="p-q1">
+  <div class="dots">
+    <div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+  <span class="big-emoji">🌺</span>
+  <h1>First things first…</h1>
+  <div class="card">
+    <p class="question">How would you describe yourself today?</p>
+    <div class="options">
+      <button type="button" class="opt" data-goto="p-q2"><span class="emo">🌸</span><span class="opt-text">Cute and I know it</span></button>
+      <button type="button" class="opt" data-goto="p-q2"><span class="emo">✨</span><span class="opt-text">Wonderful as always</span></button>
+      <button type="button" class="opt" data-goto="p-q2"><span class="emo">😴</span><span class="opt-text">A little tired but still gorgeous</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3: Q2 -->
+<div class="page" id="p-q2">
+  <div class="dots">
+    <div class="dot"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+  <span class="big-emoji">💭</span>
+  <h1>Tell me something…</h1>
+  <div class="card">
+    <p class="question">What does your perfect day look like?</p>
+    <div class="options">
+      <button type="button" class="opt" data-goto="p-q3"><span class="emo">🍦</span><span class="opt-text">Good food and good vibes</span></button>
+      <button type="button" class="opt" data-goto="p-q3"><span class="emo">🌅</span><span class="opt-text">Something adventurous and spontaneous</span></button>
+      <button type="button" class="opt" data-goto="p-q3"><span class="emo">🛋️</span><span class="opt-text">Cozy, calm, good company</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 4: Q3 warmup -->
+<div class="page" id="p-q3">
+  <div class="dots">
+    <div class="dot"></div><div class="dot"></div><div class="dot on"></div><div class="dot"></div>
+  </div>
+  <span class="big-emoji">🥰</span>
+  <h1>Almost there…</h1>
+  <div class="card">
+    <p class="question">If someone wanted to impress you, what's the move?</p>
+    <div class="options">
+      <button type="button" class="opt" data-goto="p-final"><span class="emo">🌹</span><span class="opt-text">Be thoughtful and genuine</span></button>
+      <button type="button" class="opt" data-goto="p-final"><span class="emo">😂</span><span class="opt-text">Make me laugh until I cry</span></button>
+      <button type="button" class="opt" data-goto="p-final"><span class="emo">🍕</span><span class="opt-text">Good food. That's it. That's the move.</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 5: THE BIG QUESTION -->
+<div class="page" id="p-final">
+  <div class="dots">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot on"></div>
+  </div>
+  <span class="big-emoji" id="final-emoji">💌</span>
+  <h1>Okay, here it is.</h1>
+  <p class="subtitle">The real reason you're here. Read carefully. 🌸</p>
+  <div class="card special" style="border-color: var(--pink);">
+    <p class="question" style="font-size:20px;">Kauthar, would you like to go on a date with Isma'il? 💕</p>
+    <div class="options" style="gap:12px;">
+      <button type="button" class="opt special" data-result="yes">
+        <span class="emo">💖</span>
+        <span class="opt-text"><strong>Yes!</strong> I'd absolutely love that</span>
+      </button>
+      <button type="button" class="opt" id="maybe-btn" data-result="maybe">
+        <span class="emo">🤔</span>
+        <span class="opt-text">Maybe… let me think</span>
+      </button>
+      <button type="button" class="opt" id="no-btn" data-dodge="true">
+        <span class="emo">😅</span>
+        <span class="opt-text">No thanks</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT: YES -->
+<div class="page" id="p-yes">
+  <canvas id="confetti-canvas-yes" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:998;"></canvas>
+  <div class="result-wrap">
+    <span class="result-emoji-big" id="yes-emoji">🎉</span>
+    <h1 class="result-title">She said YES!! 🥳💖</h1>
+    <p class="result-msg">
+      Isma'il is probably doing a little happy dance right now.<br><br>
+      He can't wait to plan something really special for you, Kauthar.<br>
+      You just made his whole day — scratch that, his whole year. 🌸✨
+    </p>
+    <a class="wa-btn" id="wa-yes" href="#" data-wa="yes">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.554 4.122 1.521 5.855L0 24l6.335-1.503A11.938 11.938 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.6a9.584 9.584 0 01-4.908-1.343l-.352-.209-3.762.893.935-3.664-.23-.376A9.573 9.573 0 012.4 12C2.4 6.698 6.698 2.4 12 2.4S21.6 6.698 21.6 12 17.302 21.6 12 21.6z"/></svg>
+      Let Isma'il know! 💌
+    </a>
+    <p class="from-sig">With so much joy — Isma'il 🌹</p>
+  </div>
+</div>
+
+<!-- RESULT: MAYBE -->
+<div class="page" id="p-maybe">
+  <div class="result-wrap">
+    <span class="result-emoji-big">🥺</span>
+    <h1 class="result-title">A maybe… he'll take it! 🌷</h1>
+    <p class="result-msg">
+      Isma'il understands — big decisions need time. 😊<br><br>
+      But just so you know, he's already thinking of somewhere really lovely to take you.<br>
+      A maybe today could be a yes tomorrow… just saying. 🌸
+    </p>
+    <a class="wa-btn" href="#" data-wa="maybe">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.554 4.122 1.521 5.855L0 24l6.335-1.503A11.938 11.938 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.6a9.584 9.584 0 01-4.908-1.343l-.352-.209-3.762.893.935-3.664-.23-.376A9.573 9.573 0 012.4 12C2.4 6.698 6.698 2.4 12 2.4S21.6 6.698 21.6 12 17.302 21.6 12 21.6z"/></svg>
+      Send Isma'il your answer 💬
+    </a>
+    <p class="from-sig">Patiently waiting — Isma'il 🌼</p>
+  </div>
+</div>
+
+<!-- RESULT: NO -->
+<div class="page" id="p-no">
+  <div class="result-wrap">
+    <span class="result-emoji-big">😢</span>
+    <h1 class="result-title">Oh no… 💔</h1>
+    <p class="result-msg">
+      Isma'il's heart is a little broken right now, not gonna lie.<br><br>
+      He totally understands and respects your answer, Kauthar.<br>
+      But he'll be over here, quietly hoping you might change your mind one day. 🥀
+    </p>
+    <a class="wa-btn" style="background:#e8748a; box-shadow: 0 4px 20px rgba(232,116,138,0.3);" href="#" data-wa="no">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.554 4.122 1.521 5.855L0 24l6.335-1.503A11.938 11.938 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.6a9.584 9.584 0 01-4.908-1.343l-.352-.209-3.762.893.935-3.664-.23-.376A9.573 9.573 0 012.4 12C2.4 6.698 6.698 2.4 12 2.4S21.6 6.698 21.6 12 17.302 21.6 12 21.6z"/></svg>
+      Tell Isma'il 💔
+    </a>
+    <p class="from-sig">Still smiling (barely) — Isma'il</p>
+  </div>
+</div>
+
+<script>
+const WA_NUMBER = '27662231767';
+let noDodge = 0;
+
+function goTo(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById(id);
+  if (target) {
+    target.classList.add('active');
+    window.scrollTo(0, 0);
+    spawnFloaties(['💕','🌸','✨'], 3);
+  }
+}
+
+function showResult(type) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('p-' + type);
+  if (target) {
+    target.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  if (type === 'yes') {
+    startConfetti();
+    setTimeout(() => spawnFloaties(['💖','🎉','✨','🌹','💐','🥳'], 12), 300);
+  } else if (type === 'maybe') {
+    spawnFloaties(['🌷','🤔','💫','🌼'], 6);
+  } else if (type === 'no') {
+    spawnTears();
+  }
+}
+
+function dodgeNo(btn) {
+  noDodge++;
+  if (noDodge >= 4) { showResult('no'); return; }
+  const wrap = btn.closest('.options');
+  const wrapRect = wrap.getBoundingClientRect();
+  const btnRect = btn.getBoundingClientRect();
+  const maxX = wrapRect.width - btnRect.width - 10;
+  const maxY = 20;
+  const rx = (Math.random() * maxX) - (maxX / 2);
+  const ry = (Math.random() * maxY * 2) - maxY;
+  btn.style.transform = 'translate(' + rx + 'px, ' + ry + 'px)';
+  btn.querySelector('.opt-text').textContent = ['Are you suuure? 😅', 'Really though? 🥺', 'Last chance! 💕'][noDodge - 1] || 'Fine… 😢';
+}
+
+function sendWA(answer) {
+  const msgs = {
+    yes: "Hi Isma'il! 💖 My answer is YES — I'd love to go on a date with you! 🌸",
+    maybe: "Hi Isma'il! 🌷 My answer is… maybe. Let's talk? 😊",
+    no: "Hi Isma'il, my answer is no. I hope we're still cool! 😊"
+  };
+  var url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msgs[answer]);
+  window.location.href = url;
+  return false;
+}
+
+// Event delegation — works in restricted WebViews where inline onclick can fail
+function handleTap(e) {
+  var el = e.target;
+  // Walk up to find the interactive element
+  while (el && el !== document.body) {
+    if (el.dataset.goto) { e.preventDefault(); goTo(el.dataset.goto); return; }
+    if (el.dataset.result) { e.preventDefault(); showResult(el.dataset.result); return; }
+    if (el.dataset.dodge) { e.preventDefault(); dodgeNo(el); return; }
+    if (el.dataset.wa) { e.preventDefault(); sendWA(el.dataset.wa); return; }
+    el = el.parentElement;
+  }
+}
+
+document.addEventListener('click', handleTap, false);
+document.addEventListener('touchend', handleTap, false);
+
+function spawnFloaties(emojis, count) {
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'floaty';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = (Math.random() * 80 + 10) + 'vw';
+      el.style.bottom = '10vh';
+      el.style.fontSize = (Math.random() * 20 + 20) + 'px';
+      el.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }, i * 120);
+  }
+}
+
+function spawnTears() {
+  for (let i = 0; i < 15; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'tear';
+      el.textContent = ['😢','💧','🥀'][Math.floor(Math.random()*3)];
+      el.style.left = (Math.random() * 90 + 5) + 'vw';
+      el.style.top = '-30px';
+      el.style.animationDuration = (Math.random() * 1.5 + 1) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }, i * 100);
+  }
+}
+
+function startConfetti() {
+  const canvas = document.getElementById('confetti-canvas-yes');
+  canvas.style.display = 'block';
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ['#e8748a','#f4b8c4','#afa9ec','#9fe1cb','#fac775','#fdeef1','#f9c6d0'];
+  const pieces = Array.from({length: 120}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * -canvas.height,
+    r: Math.random() * 10 + 4,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    tilt: Math.random() * 10 - 10,
+    speed: Math.random() * 3 + 1.5,
+    wobble: Math.random() * Math.PI * 2,
+    shape: Math.random() > 0.5 ? 'rect' : 'circle'
+  }));
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      ctx.save();
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = 0.85;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.wobble);
+      if (p.shape === 'rect') {
+        ctx.fillRect(-p.r/2, -p.r/2, p.r, p.r * 0.6);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r/2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      p.y += p.speed;
+      p.x += Math.sin(frame / 30 + p.wobble) * 1.5;
+      p.wobble += 0.05;
+      if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+    });
+    frame++;
+    if (frame < 400) requestAnimationFrame(draw);
+    else canvas.style.display = 'none';
+  }
+  draw();
+}
+
+// background stars
+const starsWrap = document.getElementById('stars');
+for (let i = 0; i < 30; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  s.style.left = (Math.random() * 100) + '%';
+  s.style.top = (Math.random() * 100) + '%';
+  s.style.animationDuration = (Math.random() * 3 + 2) + 's';
+  s.style.animationDelay = (Math.random() * 3) + 's';
+  starsWrap.appendChild(s);
+}
+
+// background floating petals
+const petalsWrap = document.getElementById('petals');
+const petalEmojis = ['🌸','🌺','🌷','✿','💮'];
+for (let i = 0; i < 8; i++) {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  p.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+  p.style.left = (Math.random() * 100) + '%';
+  p.style.animationDuration = (Math.random() * 8 + 8) + 's';
+  p.style.animationDelay = (Math.random() * 10) + 's';
+  p.style.fontSize = (Math.random() * 14 + 12) + 'px';
+  petalsWrap.appendChild(p);
+}
+</script>
+</body>
+</html>
